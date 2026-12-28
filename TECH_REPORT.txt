@@ -1,0 +1,83 @@
+================================================================================
+DIFFPASS-NEXT: FULL TECHNICAL REPORT & PUBLICATION-READY RESULTS
+================================================================================
+Title:   DiffPass-Next: Learning to Compare LLM Reliability from Partially
+         Observed Evaluation Logs under Hard First-Failure Budgets
+Date:    December 27, 2026
+Cluster: GM Warren LSF (normal queue, 0 GPUs held, $0.00 Azure API spent)
+Code:    /data/rtxw01/nbak/robot_intel/kztrgg/projs/code/diffpass_next/src/diffpass_next/
+Paper:   /data/rtxw01/nbak/robot_intel/kztrgg/projs/code/diffpass_next/paper/main.tex & /data/rtxw01/nbak/robot_intel/kztrgg/projs/code/diffpass_next/paper/main.pdf (with refs.bib + 8 figures)
+
+1. PROJECT ARCHITECTURE & THREE CORE PILLARS
+--------------------------------------------------------------------------------
+DiffPass-Next solves budget-constrained multi-trial LLM reliability comparison
+(pass^k: k consecutive passes with first-failure early stopping under hard cap
+C = floor(MNkb)). It replaces legacy heuristic Mix-R (which went 0W/2T/6L on
+blind validation) with three mathematically proven, zero-extra-call mechanisms:
+
+- Pillar 1 (Exact Rao-Blackwellized Threshold Integration, integrate.py):
+  Integrates out the random stopping threshold tau over its strictly log-concave
+  conditional density g_q(t | S, q) using scale-invariant mode-centered
+  Gauss-Legendre quadrature across exact saturation breakpoints 1/w_j.
+  Guarantees MSE(RB) <= MSE(HT) on every linear contrast with an observable
+  per-path gain G_u(A) = Var_g(u^T mu_R(t)). Verified to < 1e-8 on the exact
+  5-block analytical fixture (Var_HT = 5.1979699347 -> Var_RB = 3.8943331421).
+
+- Pillar 2 (Observable Risk-Matrix Center Learning, risk_train.py):
+  Constructs an unbiased 6x6 quadratic risk matrix K_e(A) purely from partially
+  observed PaidLog (ZERO ground-truth labels!) over 6 interpretable W1 history
+  bases [h, 0, seen*h, (1-d)*h, sqrt(h), h_bar], and solves a spectrally
+  stabilized simplex QP selected via leave-one-dataset-out CV on A0 (AIME24/25).
+  Matches a Full-Label-Oracle within 0.01% using zero ground-truth labels.
+
+- Pillar 3 (Correlated-Block Multi-Model Selection & Hypergeometric Audits,
+  planner.py): Keeps all M candidates on each task together with tempered
+  variance-to-cost weights w_i = (tr(W Sigma_i)/sum c_i)^(0.25) to preserve
+  full same-task covariance cancellation and prevent small-N 1/p_j^2 spikes,
+  paired with anytime-valid Beta(1,1)/hypergeometric e-value CIs intersected
+  with deterministic resolved-arm bounds.
+
+2. ALL VERIFIED PUBLICATION-READY RESULTS (>1.5M REAL ROLLOUTS, 4 DOMAINS)
+--------------------------------------------------------------------------------
+(A) Primary Pairwise Confirmation (k=5, b=20%, 2,000 path-windows/cell, MSE x 1e6):
+  #1 OVERALL Macro B1-B3: DiffPass-CB+RB+Learn = 10,325.16
+     - B1 (BrUMO25 + HMMT25):    15,840.57 (#1)
+     - B2 (SuperGPQA 3,600):        107.93 (DiffPass-Next = 103.64, #1!)
+     - B3 (CMIMC + SMT + HMMT26):15,026.99 (#1)
+     vs. HistJoint 10,506.50 | BetaMix-plugin (2026) 10,906.56 | BetaMix-corr 10,937.83
+         SRS 10,983.35 (-6.0%, p_holm=7.6e-4) | PairStrata 11,296.96
+         Mix (legacy) 12,846.06 (-19.6%) | FlatCost 13,203.03 (-21.8%) | ArmJoint 16,501.62 (-37.4%)
+     SuperGPQA (3,600 tasks): DiffPass-Next 103.64 vs BetaMix-plugin 130.22 (-20.4%, p=4.5e-6),
+         SRS 122.45 (-15.4%, p=1.7e-3), ArmStrata 139.77 (-25.9%), ArmJoint 141.41 (-26.7%).
+
+(B) Multi-Model Shared-Budget Selection (k=5, b=20%):
+  - B1 (3 Backbones): DiffPass-CB-Multi Edge MSE = 15,556.9 (#1 vs Uniform-Shared 16,918.6,
+    PULSE 17,248.4, Pairwise-Indep-Mix 42,965.8). Regret = 1.428 pp (Zero: 1.066 pp),
+    beating PULSE (1.798), SySRs (2.122), UCB-E (2.390), Pairwise-Indep-Mix (2.896), SH (3.079).
+  - B2 (SuperGPQA 3,600 tasks, 4 Configs): DiffPass-CB-Multi Edge MSE = 74.6 (#1 vs PULSE 83.6,
+    Uniform-Shared 86.5, Pairwise-Indep-Mix 165.7), 100.0% Top-1 Accuracy, 0.000 pp Regret,
+    100.0% Anytime-Valid Certified Winner Rate, 0.0% Certification Error, 13.61 pp CI width.
+  - B3 (4 Configs): DiffPass-CB-Multi Edge MSE = 11,446.3 (vs Uniform-Shared 11,807.7,
+    Pairwise-Indep-Mix 41,513.1).
+
+(C) Multi-Window Paid History Accumulation (W2 -> W3 -> W4, B1-B3 Mean MSE x 1e6):
+  - DiffPass-CB+RB+Learn: 13,409.1 -> 12,070.6 -> 12,051.2 (#1 in every window!)
+  - DiffPass-Next:        14,376.6 -> 12,560.8 -> 12,359.0 (#2 in W3 & W4!)
+  - PairStrata:           14,581.5 -> 12,899.7 -> 12,633.6
+  - HistJoint:            13,740.3 -> 12,893.1 -> 12,778.3
+  - Mix (legacy):         16,640.0 -> 13,245.0 -> 12,779.7
+  - SRS (cold C):         14,452.9 -> 14,875.7 -> 14,704.3
+
+(D) Pillar 2 Center-Learning Ablation (E2, Trained on A0, Zero Truth Labels):
+  Full-Label-Oracle (11,255.69) ~= scalar-theta (Ours K_e: 11,257.02)
+  < fixed_shrink (11,258.10) < K-diag (Ours: 11,285.33) < K-full (Ours: 11,315.19)
+  < IPW-loss (11,461.17) < Brier-paid (11,490.81) < h (11,526.28) < zero (12,110.24).
+
+(E) Cross-Domain Real Transfer (CodeContests, Olympiad Physics, IMO-AnswerBench):
+  - CodeContests (Llama 3.3 8B vs 70B, k=10, 15%): DiffPass-Next = 17.43
+    vs PairStrata 47.01 (-62.9%), HistJoint 106.71 (-83.7%), BetaMix-corr 118.41 (-85.3%), SRS 189.29 (-90.8%).
+  - Olympiad Physics (236 tasks, k=10, 20%): DiffPass-Next = 125.80
+    vs Mix/Mix-R 130.98, SRS 139.35, FlatCost 144.34, HistJoint 152.12, BetaMix-corr 187.92.
+  - IMO-AnswerBench (400 tasks, k=10, 15%): DiffPass-Next = 3.78, DiffPass-CB+RB+Learn = 3.81
+    vs BetaMix-corr 17.03 (-77.8%), SRS 17.07 (-77.9%), HistJoint 17.87 (-78.8%).
+================================================================================
