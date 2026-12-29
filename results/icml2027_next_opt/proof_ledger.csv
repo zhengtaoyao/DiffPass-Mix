@@ -1,0 +1,5 @@
+id,statement,assumptions,source,unit_test,counterexample,review_status
+L1,Strict log-concavity of conditional threshold density g_q(t|S q),|S|>=1 and |R\{q}|>=1 and w_j>0,New (extends Ting 2017 ATS),test_four_block_analytical_fixture_sec62 (PASS err<1e-10),|R\{q}|=0 (monotonic boundary mode),awaiting_author_review
+T1,Exact Rao-Blackwellization MSE(D_R)-MSE(D_B)=E[G_u(A)]>=0 and RB-merge,Fixed pool frozen plan C>=d_max,Ting (2017) Sec 3.1 + New variable-size RB & RB-merge,test_five_block_exact_fixture + test_four_block_analytical_fixture_sec62 (PASS),C<d_max or adaptive skipping,awaiting_author_review
+P1,Unbiased observable 6x6 risk matrix K_e(A) from paid logs alone,Fixed beta in Delta^5 C>=2*d_max,New,test_risk_matrix_unbiasedness_mc (PASS),Same-log post-selection bias or C<2*d_max,awaiting_author_review
+P2,Anytime-valid Beta(1 1)/hypergeometric confidence sequence,Uniform stratum audit keys R_j=U_j/w_g^min binary Z_j,Waudby-Smith & Ramdas (2020) adapted to budget-stopped prefix,test_hypergeom_cs_coverage (PASS),Continuous scores or adaptive elimination,awaiting_author_review

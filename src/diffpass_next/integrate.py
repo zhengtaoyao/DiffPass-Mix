@@ -34,23 +34,22 @@ class RBResult:
 
 def _find_mode_and_sigma(
     w_s: np.ndarray,
-    w_r: np.ndarray,
+    w_r_no_q: np.ndarray,
     t_max: float,
 ) -> tuple[float, float]:
-    """Find the unique mode and local width sigma of log g(t) on (0, t_max).
+    """Find the unique mode and local width sigma of log g_q(t) on (0, t_max).
 
-    log g(t) = const + sum_{j in S} log min(1, w_j t) + sum_{l in R} log(1 - w_l t),
-    which is strictly concave on (0, t_max) whenever |S| >= 1 and |R| >= 1.
+    Exact log-density derivative for fixed boundary q:
+        d/dt log g_q(t) = #{j in S : w_j t < 1} / t - sum_{l in R \\ {q}} w_l / (1 - w_l t).
     """
     if len(w_s) == 0:
         return 0.0, t_max
-    if len(w_r) == 0:
-        return t_max, t_max
+    if len(w_r_no_q) == 0:
+        return t_max * (1.0 - 1e-13), t_max
 
-    # Derivative: d/dt log g(t) = (number of active j in S with w_j t < 1) / t - sum_{l in R} w_l / (1 - w_l t)
     def d1(t: float) -> float:
         n_act = float(np.sum(w_s * t < 1.0))
-        return n_act / t - float(np.sum(w_r / (1.0 - w_r * t)))
+        return n_act / t - float(np.sum(w_r_no_q / (1.0 - w_r_no_q * t)))
 
     lo = 1e-15 * t_max
     hi = t_max * (1.0 - 1e-13)
@@ -59,7 +58,7 @@ def _find_mode_and_sigma(
     elif d1(hi) >= 0.0:
         t_mode = hi
     else:
-        for _ in range(52):
+        for _ in range(56):
             mid = 0.5 * (lo + hi)
             if d1(mid) > 0.0:
                 lo = mid
@@ -68,7 +67,7 @@ def _find_mode_and_sigma(
         t_mode = 0.5 * (lo + hi)
 
     n_act = float(np.sum(w_s * t_mode < 1.0))
-    d2_neg = n_act / (t_mode * t_mode) + float(np.sum((w_r / (1.0 - w_r * t_mode)) ** 2))
+    d2_neg = n_act / (t_mode * t_mode) + float(np.sum((w_r_no_q / (1.0 - w_r_no_q * t_mode)) ** 2))
     sigma = 1.0 / np.sqrt(max(d2_neg, 1e-30))
     return t_mode, sigma
 
@@ -76,15 +75,15 @@ def _find_mode_and_sigma(
 def _quadrature_nodes(
     w_s: np.ndarray,
     w_r: np.ndarray,
+    w_r_no_q: np.ndarray,
     t_max: float,
     w_q_group: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Build quadrature nodes t_nodes, normalized probability weights prob_w (sum=1), and log_z."""
-    # Exact saturation breakpoints inside (0, t_max)
     inv_ws = 1.0 / w_s if len(w_s) > 0 else np.empty(0, dtype=np.float64)
     bps = inv_ws[(inv_ws > 0.0) & (inv_ws < t_max)]
 
-    t_mode, sigma = _find_mode_and_sigma(w_s, w_r, t_max)
+    t_mode, sigma = _find_mode_and_sigma(w_s, w_r_no_q, t_max)
     # Focus breakpoints around the mode so even ultra-narrow peaks (N=3600) have >= 32 nodes across the peak
     window_pts = []
     for mult in (-12.0, -4.0, 0.0, 4.0, 12.0):
@@ -179,10 +178,15 @@ def rb_moments(
 
     if merge_indices is not None and len(merge_indices) > 0:
         w_q_group = w_scaled[merge_indices]
+        # For merged boundary, exclude the dominant (largest-weight) boundary term for mode estimation
+        dom = int(merge_indices[int(np.argmax(w_q_group))])
+        not_s_no_q = not_s[not_s != dom]
     else:
         w_q_group = np.array([w_scaled[boundary]], dtype=np.float64)
+        not_s_no_q = not_s[not_s != boundary]
 
-    t_nodes, prob_w, log_z = _quadrature_nodes(w_s, w_r, t_max, w_q_group)
+    w_r_no_q = w_scaled[not_s_no_q]
+    t_nodes, prob_w, log_z = _quadrature_nodes(w_s, w_r, w_r_no_q, t_max, w_q_group)
 
     if len(w_s) == 0:
         return t_nodes, prob_w, np.empty(0, dtype=np.float64), np.empty(0, dtype=np.float64), log_z

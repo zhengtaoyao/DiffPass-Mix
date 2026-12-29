@@ -1,0 +1,32 @@
+{
+  "policy_hash": "4475df6700131371",
+  "pair_hash": "f67a62f49f95ca10",
+  "states": {
+    "G1_F": "not_met",
+    "G2_F": "not_met",
+    "G2_U": "not_met",
+    "G2": "not_met"
+  },
+  "details": {
+    "G1_F/histjoint/mse": "not_met",
+    "G2_F/sysrs_cost/regret": "not_met",
+    "G2_F/sysrs_cost/top1_error": "not_met",
+    "G2_F/sysrs_cost_tuned/regret": "pass",
+    "G2_F/sysrs_cost_tuned/top1_error": "pass",
+    "G2_F/uniform_shared/regret": "pass",
+    "G2_F/uniform_shared/top1_error": "pass",
+    "G2_F/uniform_tuned/regret": "pass",
+    "G2_F/uniform_tuned/top1_error": "pass",
+    "G2_U/sysrs_native/regret": "not_met",
+    "G2_U/sysrs_native/top1_error": "not_met",
+    "G2_U/sysrs_unit_tuned/regret": "not_met",
+    "G2_U/sysrs_unit_tuned/top1_error": "not_met",
+    "G2_U/syus/regret": "pass",
+    "G2_U/syus/top1_error": "pass",
+    "G2_U/uniform_shared_unit/regret": "pass",
+    "G2_U/uniform_shared_unit/top1_error": "pass",
+    "G2_U/uniform_unit_tuned/regret": "pass",
+    "G2_U/uniform_unit_tuned/top1_error": "pass"
+  },
+  "elapsed_sec": 160.72
+}

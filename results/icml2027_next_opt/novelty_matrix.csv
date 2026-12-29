@@ -1,0 +1,9 @@
+work,budget,cost_dep_outcome,shared_task,rb_cond,paid_log_risk_K,multi_select,open_source
+Ting (2017) ATS,Hard size cap,Yes,No,No,No,No,No
+Cohen & Kaplan (2008),Fixed k,No,No,Unit sketch,No,No,No
+PPI / Active Inference (2023-24),Label count,No,No,No,No,No,Yes
+Scorio (ACL 2026),Fixed trials,No,Yes,No,No,Ranking,Yes
+Few Trials (2026),Fixed m,No,No,No,No,No,Yes
+SySRs (ICML 2026),Unit queries,No,Yes,No,No,Yes,Yes
+PULSE (2026),Unit queries,No,No,No,No,Yes,Yes
+DiffPass-Next (Ours),Hard first-failure C,Yes (pass^k),Yes,Exact log-concave,Yes (6x6 QP),DiffPass-BSR + CS,Yes

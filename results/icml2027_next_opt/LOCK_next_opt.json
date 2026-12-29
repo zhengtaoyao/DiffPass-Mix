@@ -1,0 +1,77 @@
+{
+  "created_utc": "2026-12-29T04:30:01Z",
+  "policy_hash": "4475df6700131371",
+  "pair_hash": "f67a62f49f95ca10",
+  "config": {
+    "g1_method": "cb_rb_learn",
+    "g1_alpha_cb": 0.5,
+    "g1_beta_cb": [
+      0.8292772825613086,
+      0.08803850056236572,
+      1.528545977935076e-17,
+      3.870102628322962e-18,
+      0.0,
+      0.08268421687632566
+    ],
+    "g1_theta_unif": 0.6361,
+    "dp_kappa": 2.5,
+    "dp_nu": 5.0,
+    "dp_theta": 0.0,
+    "dp_pilot_frac": 0.35,
+    "unif_tuned_theta": 0.6361,
+    "sysrs_tuned_delay": 2.0,
+    "sysrs_unit_tuned_kappa": 3.0,
+    "sysrs_unit_tuned_nu": 10.0
+  },
+  "dev_pools_F": [
+    "A0_aime24_3",
+    "A0_aime25_3"
+  ],
+  "dev_pools_U": [
+    "arc_challenge",
+    "commonsense",
+    "gsm",
+    "legalbench",
+    "med_qa"
+  ],
+  "confirm_pools_H1": [
+    "I1_aime_2026_4",
+    "I1_hmmt_nov_2025_4"
+  ],
+  "confirm_pools_H2": [
+    "H2_brumo25_6unseen",
+    "H2_hmmt25_6unseen"
+  ],
+  "confirm_pools_U": [
+    "bbh",
+    "gpqa",
+    "ifeval",
+    "math",
+    "mmlu",
+    "mmlu_pro",
+    "musr",
+    "narrative_qa",
+    "natural_qa",
+    "wmt_14"
+  ],
+  "dev_grid_log": [
+    {
+      "kappa": 2.0,
+      "dev_regret_pp": 0.054,
+      "dev_err_pct": 6.17,
+      "score": 6.706
+    },
+    {
+      "kappa": 2.5,
+      "dev_regret_pp": 0.039,
+      "dev_err_pct": 6.0,
+      "score": 6.391
+    },
+    {
+      "kappa": 3.0,
+      "dev_regret_pp": 0.037,
+      "dev_err_pct": 6.83,
+      "score": 7.204
+    }
+  ]
+}
