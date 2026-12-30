@@ -1,0 +1,5 @@
+pool,histjoint_mse_1e6,global_k_mse_1e6,local_linear_5seed_mean_1e6,local_linear_5seed_std_1e6,local_linear_worst_seed_1e6
+H1_aime26,31571.96,30138.15,30366.15,1.8,30369.06
+H1_hmmt25n,24564.07,24945.95,25470.82,2.88,25475.48
+H2_brumo,14717.4,14904.64,15160.43,5.6,15165.69
+H2_hmmt,2697.76,2261.91,2367.0,1.65,2368.84

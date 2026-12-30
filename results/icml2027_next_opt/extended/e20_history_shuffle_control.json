@@ -1,0 +1,6 @@
+{
+  "pool": "H1_aime26_L1",
+  "aligned_history_mse_1e6": 30201.7,
+  "shuffled_history_mse_1e6": 33580.4,
+  "history_alignment_gain_pct": 10.06
+}

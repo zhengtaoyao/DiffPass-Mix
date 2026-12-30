@@ -1,0 +1,13 @@
+pool,variant,regret_pp,top1_err_pct
+H1_aime26,No_Elim (Uniform),2.413,15.12
+H1_aime26,SySRs_Cost (Mean),1.85,11.75
+H1_aime26,BSR_Single_t (NoBatch),1.738,11.5
+H1_aime26,BSR_Batch_k2.0,1.754,11.62
+H1_aime26,BSR_Batch_k2.5,1.717,11.25
+H1_aime26,BSR_Batch_k3.0,1.742,11.5
+H2_brumo6,No_Elim (Uniform),3.05,53.88
+H2_brumo6,SySRs_Cost (Mean),2.692,50.25
+H2_brumo6,BSR_Single_t (NoBatch),2.587,49.38
+H2_brumo6,BSR_Batch_k2.0,2.608,49.75
+H2_brumo6,BSR_Batch_k2.5,2.6,49.5
+H2_brumo6,BSR_Batch_k3.0,2.587,49.38

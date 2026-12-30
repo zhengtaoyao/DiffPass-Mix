@@ -1,0 +1,6 @@
+{
+  "same_model_disjoint_true_gap_pp": 6.667,
+  "arm_swap_orig_top0_rate": 0.8,
+  "arm_swap_rev_top0_rate": 0.845,
+  "equivariance_diff": 0.045
+}
